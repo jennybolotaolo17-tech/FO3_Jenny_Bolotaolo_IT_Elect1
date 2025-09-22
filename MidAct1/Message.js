@@ -1,37 +1,80 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import {
+  SafeAreaView,
+  View,
+  Text,
+  TextInput,
+  Button,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from "react-native";
 
-export default function Message({ sender, content, time }) {
+export default function App() {
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState("");
+
+  const sendMessage = () => {
+    if (text.trim() === "") return;
+    setMessages((prev) => [...prev, { id: Date.now().toString(), text }]);
+    setText("");
+  };
+
   return (
-    <View style={styles.messageBox}>
-      <Text style={styles.sender}>{sender}</Text>
-      <Text style={styles.content}>{content}</Text>
-      <Text style={styles.time}>{time}</Text>
-    </View>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        {/* Message list */}
+        <FlatList
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.message}>
+              <Text>{item.text}</Text>
+            </View>
+          )}
+        />
+
+     
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            placeholder="Type a message"
+            value={text}
+            onChangeText={setText}
+          />
+          <Button title="Send" onPress={sendMessage} />
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  messageBox: {
-    padding: 12,
-    marginVertical: 6,
-    marginHorizontal: 16,
-    backgroundColor: "#e1f5fe",
-    borderRadius: 10,
+  container: {
+    flex: 1,
+    padding: 10,
   },
-  sender: {
-    fontWeight: "bold",
-    fontSize: 14,
-    color: "#0277bd",
-  },
-  content: {
-    fontSize: 15,
+  message: {
+    padding: 10,
     marginVertical: 4,
-    color: "#333",
+    backgroundColor: "#eee",
+    borderRadius: 6,
+    alignSelf: "flex-end", 
   },
-  time: {
-    fontSize: 12,
-    color: "#888",
-    textAlign: "right",
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 6,
+    padding: 8,
+    marginRight: 8,
   },
 });
